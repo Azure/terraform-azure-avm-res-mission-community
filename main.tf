@@ -67,5 +67,17 @@ module "dedicated_hubs" {
   tags             = var.tags
 }
 
-# TODO: Add transitHubs
+module "transit_hubs" {
+  source   = "./modules/transit_hub"
+  for_each = var.transit_hubs
+
+  name              = each.value.name
+  parent_id         = azapi_resource.this.id
+  security_provider = each.value.security_provider
+  transit_option    = each.value.transit_option
+  enable_telemetry  = var.enable_telemetry
+  location          = each.value.location != null ? each.value.location : azapi_resource.this.location
+  tags              = var.tags
+}
+
 # TODO: Add communityEndpoints

@@ -98,7 +98,7 @@ variable "dedicated_hubs" {
 
 variable "dns_servers" {
   type        = list(string)
-  default     = null
+  default     = []
   description = "A list of DNS servers to use for the virtual networks in the Community."
 }
 
@@ -121,11 +121,103 @@ variable "governed_service_list" {
     enforcement  = optional(string, "Enabled")
     policyAction = optional(string, "Enforce")
   }))
-  default     = []
+  #
+  default = [
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "AppService"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "ContainerRegistry"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "CosmosDB"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "KeyVault"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "MicrosoftSQL"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "PostgreSQL"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "ServiceBus"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "Storage"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "NotApplicable"
+      policyAction = "Enforce"
+      serviceId    = "Monitoring"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "AzureFirewalls"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "Insights"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "Logic"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "PrivateDNSZones"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "Allow"
+      policyAction = "Enforce"
+      serviceId    = "DataConnectors"
+    },
+    {
+      enforcement  = "Enabled"
+      option       = "NotApplicable"
+      policyAction = "Enforce"
+      serviceId    = "AzureLocal"
+    },
+  ]
   description = <<DESCRIPTION
-A list of governed services within the community. Each item in the list represents a specific governed service, and the value is an object defining the service details.
+A list of governed services within the community. Each item in the list represents a specific governed service, and the value is an object defining the service details. The defaults are what the API will create if the list is left empty. Even when customizing only a single service, you should always specify all governed services in the list.
 
-- `serviceId` - One of 'AKS', 'AppService', 'AzureFirewalls', 'ContainerRegistry', 'CosmosDB', 'DataConnectors', 'Insights', 'KeyVault', 'Logic', 'MicrosoftSQL', 'Monitoring', 'PostgreSQL', 'PrivateDNSZones', 'ServiceBus', 'Storage'
+- `serviceId` - One of 'AKS', 'AppService', 'AzureFirewalls', 'AzureLocal', 'ContainerRegistry', 'CosmosDB', 'DataConnectors', 'Insights', 'KeyVault', 'Logic', 'MicrosoftSQL', 'Monitoring', 'PostgreSQL', 'PrivateDNSZones', 'ServiceBus', 'Storage'
 - `option` - Defines whether the service is permitted. Accepted values are 'Allow', 'Deny', 'ExceptionOnly', and 'NotApplicable'.
 - `enforcement` - (Optional) Defines if the initiative is enforced. Accepted values are 'Enabled' and 'Disabled'. Defaults to `Enabled`.
 - `policyAction` - (Optional) Defines the policy action to take. Accepted values are 'AuditOnly', 'Enforce' and 'None'. Defaults to `Enforce`.
@@ -133,9 +225,9 @@ DESCRIPTION
 
   validation {
     condition = alltrue([
-      for service in var.governed_service_list : contains(["AKS", "AppService", "AzureFirewalls", "ContainerRegistry", "CosmosDB", "DataConnectors", "Insights", "KeyVault", "Logic", "MicrosoftSQL", "Monitoring", "PostgreSQL", "PrivateDNSZones", "ServiceBus", "Storage"], service.serviceId)
+      for service in var.governed_service_list : contains(["AKS", "AppService", "AzureFirewalls", "AzureLocal", "ContainerRegistry", "CosmosDB", "DataConnectors", "Insights", "KeyVault", "Logic", "MicrosoftSQL", "Monitoring", "PostgreSQL", "PrivateDNSZones", "ServiceBus", "Storage"], service.serviceId)
     ])
-    error_message = "Each governed service must have a valid service_id from 'AKS', 'AppService', 'AzureFirewalls', 'ContainerRegistry', 'CosmosDB', 'DataConnectors', 'Insights', 'KeyVault', 'Logic', 'MicrosoftSQL', 'Monitoring', 'PostgreSQL', 'PrivateDNSZones', 'ServiceBus', or 'Storage'."
+    error_message = "Each governed service must have a valid service_id from 'AKS', 'AppService', 'AzureFirewalls', 'AzureLocal', 'ContainerRegistry', 'CosmosDB', 'DataConnectors', 'Insights', 'KeyVault', 'Logic', 'MicrosoftSQL', 'Monitoring', 'PostgreSQL', 'PrivateDNSZones', 'ServiceBus', or 'Storage'."
   }
 }
 
@@ -251,4 +343,29 @@ DESCRIPTION
     condition     = contains(["None", "Enclave"], var.policy_override)
     error_message = "The policy_override must be one of 'None', 'Enclave'."
   }
+}
+
+variable "transit_hubs" {
+  type = map(object({
+    name              = string
+    location          = optional(string, null)
+    security_provider = string
+    transit_option = object({
+      params = object({
+        remoteVirtualNetworkId = optional(string, null)
+        scaleUnits             = optional(number, 0)
+      })
+      type = string
+    })
+  }))
+  default     = {}
+  description = <<DESCRIPTION
+The transit hubs configuration for the Community. Each transit hub must specify a name, security provider, and transit option.
+
+- `name` - The name of the transit hub.
+- `security_provider` - The security provider for the transit hub. Must be one of 'Firewall' or 'None'.
+- `transit_option` - The transit option configuration for the transit hub, including `type` and `params`.
+  - `params` - The parameters for the transit option. Includes `remoteVirtualNetworkId` and `scaleUnits`.
+  - `type` - The type of the transit option. One of `ExpressRoute`, `Gateway`, or `Peering`.
+DESCRIPTION
 }

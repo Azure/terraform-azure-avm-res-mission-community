@@ -33,3 +33,14 @@ variable "location" {
     error_message = "The location must not be null when telemetry is enabled."
   }
 }
+variable "parent_id" {
+  type        = string
+  description = "The Community resource ID that's the parent of this resource."
+}
+
+# tflint-ignore: terraform_unused_declarations
+variable "tags" {
+  type        = map(string)
+  default     = null
+  description = "(Optional) Tags of the resource."
+}
